@@ -1,0 +1,82 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}</style>
+<title>Lüzumsuz Kedi Sitesi</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&family=Rubik:wght@500&display=swap" rel="stylesheet">
+<style>
+/* tek ekran: isim, kedi, saçmalık. bilerek tek tema */
+:root{color-scheme:dark;--bg:#24104f;--pink:#ff5fb4;--yellow:#ffe14d;--cyan:#52f2e0;--ink:#12072b;--white:#fff}
+html,body{height:100%}
+body{background:var(--bg);color:var(--white);font-family:Rubik,sans-serif;overflow:hidden}
+.rays{position:fixed;inset:-60vmax;background:repeating-conic-gradient(#ffffff12 0 10deg,transparent 10deg 20deg);animation:spin 40s linear infinite}
+main{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;padding-inline:16px;text-align:center}
+h1{margin:0;font:400 clamp(1.8rem,8vw,5rem)/1.2 'Rubik Mono One',sans-serif;max-width:100%;overflow-wrap:anywhere}
+h1 span{display:inline-block;color:var(--yellow);text-shadow:4px 4px 0 var(--pink),8px 8px 0 var(--ink);animation:wave 1.4s ease-in-out infinite}
+#cat{width:min(75vw,46vh);cursor:pointer;background:none;border:0;padding:0;animation:float 3s ease-in-out infinite}
+#cat:focus-visible{outline:3px dashed var(--cyan);border-radius:20px}
+#cat svg{width:100%;display:block;overflow:visible}
+#cat.go svg{animation:flip .8s ease}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+.tail{transform-origin:228px 240px;animation:wag 1.2s ease-in-out infinite alternate}
+p{margin:0;color:var(--cyan)}
+.bit{position:fixed;pointer-events:none;font-size:24px;z-index:5}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes wave{50%{transform:translateY(-.25em) rotate(6deg);color:var(--cyan)}}
+@keyframes float{50%{transform:translateY(-14px) rotate(2deg)}}
+@keyframes flip{to{transform:rotate(360deg)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes wag{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<div class="rays"></div>
+<main>
+<h1 id="name"></h1>
+<button id="cat" aria-label="Kediye tıkla">
+<svg viewBox="0 0 300 310">
+<path class="tail" d="M220 245C290 255 295 190 265 160" fill="none" stroke="#ff9f43" stroke-width="24" stroke-linecap="round"/>
+<ellipse cx="150" cy="235" rx="90" ry="68" fill="#ff9f43"/>
+<ellipse cx="150" cy="250" rx="48" ry="45" fill="#fff0d6"/>
+<path d="M65 110 62 22 128 62ZM235 110 238 22 172 62Z" fill="#ff9f43"/>
+<path d="M76 82 74 42 107 63ZM224 82 226 42 193 63Z" fill="#ff5fb4"/>
+<ellipse cx="150" cy="130" rx="100" ry="85" fill="#ff9f43"/>
+<path d="M135 49l5 31M150 46v40M165 49l-5 31" stroke="#d96d16" stroke-width="8" stroke-linecap="round"/>
+<g class="eye"><ellipse cx="112" cy="125" rx="19" ry="23" fill="#12072b"/><circle cx="119" cy="115" r="7" fill="#fff"/></g>
+<g class="eye"><ellipse cx="188" cy="125" rx="19" ry="23" fill="#12072b"/><circle cx="195" cy="115" r="7" fill="#fff"/></g>
+<ellipse cx="150" cy="170" rx="38" ry="24" fill="#fff0d6"/>
+<path d="M141 158h18l-9 10Z" fill="#ff5fb4"/>
+<path d="M150 168q-5 15-20 8M150 168q5 15 20 8" fill="none" stroke="#12072b" stroke-width="3" stroke-linecap="round"/>
+<path d="M100 165 35 152M100 176 35 183M200 165l65-13M200 176l65 7" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="115" cy="293" rx="27" ry="14" fill="#fff0d6"/><ellipse cx="185" cy="293" rx="27" ry="14" fill="#fff0d6"/>
+</svg>
+</button>
+<p id="msg">kediye bas. hiçbir işe yaramıyor.</p>
+</main>
+<script>
+const ISIM = "MUSTAFA KEMAL KAYMAZ";
+const h = document.getElementById('name');
+let i = 0;
+h.setAttribute('aria-label', ISIM);
+ISIM.split(' ').forEach((w, n) => {
+  if (n) h.append(' ');
+  const box = document.createElement('div'); box.style.cssText='display:inline-block;white-space:nowrap';
+  for (const c of w) { const s=document.createElement('span'); s.textContent=c; s.style.animationDelay=(i++*.09)+'s'; box.append(s); }
+  h.append(box);
+});
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function bit(x,y,ch,dx,dy,ms){
+  const e=document.createElement('div'); e.className='bit'; e.textContent=ch; e.style.left=x+'px'; e.style.top=y+'px';
+  e.style.color=['#ff5fb4','#ffe14d','#52f2e0'][Math.random()*3|0]; document.body.append(e);
+  e.animate([{transform:'translate(-50%,-50%)',opacity:1},{transform:`translate(${dx}px,${dy}px) rotate(${Math.random()*720-360}deg) scale(1.6)`,opacity:0}],{duration:ms,easing:'ease-out'}).onfinish=()=>e.remove();
+}
+const cat=document.getElementById('cat'), msg=document.getElementById('msg');
+let count=0;
+cat.onclick=e=>{
+  const r=cat.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2;
+  if(!still) for(let k=0;k<36;k++){const a=Math.random()*7,d=120+Math.random()*260;bit(x,y,['✦','♥','★','🐾','🐟'][k%5],Math.cos(a)*d,Math.sin(a)*d,1100);}
+  cat.classList.remove('go'); void cat.offsetWidth; cat.classList.add('go');
+  msg.textContent=['miyav.','miyav miyav!','bir işe yaramadı.','yine yaramadı.','kedi etkilenmedi.','MİYAAAV'][count%6]+' ('+(++count)+')';
+};
+let last=0;
+addEventListener('pointermove',e=>{ if(!still && e.timeStamp-last>60){last=e.timeStamp;bit(e.clientX,e.clientY,'✦',0,30,600);} });
+</script>
