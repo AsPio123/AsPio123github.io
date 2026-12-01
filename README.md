@@ -1,0 +1,1 @@
+ben istersem alırım
